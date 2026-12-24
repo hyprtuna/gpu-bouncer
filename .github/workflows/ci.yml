@@ -68,6 +68,21 @@ jobs:
       - name: test
         run: go test -race ./...
 
+      # Releases are built with the current stable Go, not the floor above, so
+      # the same code has to build and pass there too.
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          check-latest: true
+
+      - name: build and test on the release toolchain
+        run: |
+          go version
+          go vet ./...
+          go build ./...
+          CGO_ENABLED=0 go build ./...
+          go test -race ./...
+
       # The release job depends on this script; a tag whose CHANGELOG section
       # is missing must fail here, on the PR, not at publish time. The script
       # has its own tests, and the real CHANGELOG's top section must extract.

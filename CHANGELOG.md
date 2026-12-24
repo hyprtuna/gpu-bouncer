@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **Release binaries are built with the current stable Go.** Up to 0.1.4 they
+  were built with Go 1.24, the oldest version the source supports, which no
+  longer receives security fixes, so its standard library vulnerabilities
+  were linked into the published binary. Building from source still needs
+  only Go 1.24, and CI now tests both.
+
 ## [0.1.4] - 2026-08-30
 
 A maintenance tail: two wrong messages on paths an operator actually walks,
