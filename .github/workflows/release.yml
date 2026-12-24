@@ -24,9 +24,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # The go.mod floor says what the source needs, not what a release should
+      # be built with: the standard library is linked into the binary, and an
+      # unsupported Go line no longer gets security fixes.
       - uses: actions/setup-go@v7
         with:
-          go-version: '1.24'
+          go-version: stable
           check-latest: true
 
       # linux/amd64 only. go-nvml requires cgo, so a cross compiled arm64
