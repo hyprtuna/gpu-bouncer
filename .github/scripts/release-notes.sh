@@ -72,10 +72,12 @@ fi
 # definitions at the end of the file. A fenced code block inside the section
 # is content: a "## [" or a "[x]: url" line inside one is an example, not the
 # end of the section, and treating it as the end silently truncated the notes.
+# The rest of the input is read and dropped: leaving early breaks the pipe
+# under printf, and pipefail turns that into a failure with no message.
 notes=$(printf '%s\n' "$body" | awk -v v="$version" '
   /^[[:blank:]]*(```|~~~)/ { fence = !fence; if (on) print; next }
-  !fence && on && (/^## \[/ || /^\[[^]]+\]: /) { exit }
-  !fence && index($0, "## [" v "]") == 1 { on = 1; next }
+  !fence && on && (/^## \[/ || /^\[[^]]+\]: /) { on = 0; done = 1 }
+  !fence && !done && index($0, "## [" v "]") == 1 { on = 1; next }
   on { print }
 ')
 

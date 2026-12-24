@@ -263,6 +263,16 @@ expect_fail "a real duplicate outside any fence" v1.2.3 "$tmp/real_dup.md" "has 
 # that a change to the tag handling cannot quietly start accepting it.
 expect_fail "uppercase V tag" V1.2.3 "$tmp/plain.md" "but the tag is V1.2.3"
 
+# Older sections longer than a pipe buffer. Reading used to stop at the end of
+# the section, and the writer upstream then died of a broken pipe: the script
+# failed with no message, always on a file this size and now and then on a
+# shorter one.
+{
+  printf '## [1.2.3] - 2026-01-01\n\n- first\n\n## [1.2.2] - 2025-12-01\n\n'
+  for _ in $(seq 20000); do echo "- an older line"; done
+} > "$tmp/long.md"
+expect_notes "older sections longer than a pipe buffer" v1.2.3 "$tmp/long.md" "- first"
+
 # And the repository's own CHANGELOG, which is what the gate runs.
 top=$(grep -m1 -oE '^## \[[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.+-]*)?\]' CHANGELOG.md | sed -e 's/^## \[//' -e 's/\]$//')
 if "$script" "v$top" CHANGELOG.md >/dev/null 2>"$tmp/err"; then
